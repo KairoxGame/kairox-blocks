@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -151,7 +151,6 @@ canvas{
  <p class="subtitle">THE PURPLE BLOCK CHALLENGE</p>
 </header>
 
-<!-- INSCRIPTION -->
 <section id="login" class="screen hidden">
  <h2>👤 CRÉER TON PSEUDO</h2>
  <p>Choisis ton pseudo pour commencer !</p>
@@ -171,7 +170,6 @@ canvas{
  <p id="loginError" style="color:#ff75d9"></p>
 </section>
 
-<!-- MENU -->
 <section id="menu" class="screen hidden">
  <h2>BIENVENUE</h2>
  <h2 id="playerName"></h2>
@@ -183,14 +181,12 @@ canvas{
  <p class="info">Ton pseudo est définitif sur cet appareil.</p>
 </section>
 
-<!-- CLASSEMENT -->
 <section id="ranking" class="screen hidden">
  <h2>🏆 TOP 10 JOUEURS</h2>
  <ol id="leaderboard"></ol>
  <button onclick="showMenu()">RETOUR</button>
 </section>
 
-<!-- JEU -->
 <section id="game" class="hidden">
 
  <div class="container">
@@ -230,7 +226,6 @@ canvas{
 
 </section>
 
-<!-- GAME OVER -->
 <section id="gameover" class="screen hidden">
 
  <h2>💀 GAME OVER</h2>
@@ -248,14 +243,11 @@ canvas{
 
 <script>
 
-// ELEMENTS
 const $ = id => document.getElementById(id);
 
-// JOUEUR
 let username="";
 let best=0;
 
-// JEU
 let board;
 let piece;
 let score=0;
@@ -265,7 +257,6 @@ let running=false;
 let lastTime=0;
 let dropCounter=0;
 
-// CANVAS
 const canvas=$("board");
 const ctx=canvas.getContext("2d");
 
@@ -273,7 +264,6 @@ const COLS=10;
 const ROWS=20;
 const SIZE=30;
 
-// COULEURS
 const colors=[
  null,
  "#00eaff",
@@ -285,7 +275,6 @@ const colors=[
  "#ff4f9a"
 ];
 
-// FORMES
 const shapes=[
  [],
  [[1,1,1,1]],
@@ -297,14 +286,56 @@ const shapes=[
  [[1,1,0],[0,1,1]]
 ];
 
-// =================================
-// MUSIQUE DE FOND
-// =================================
+// AUDIO
 
 let audioContext=null;
 let musicPlaying=false;
 let musicTimer=null;
 let musicIndex=0;
+
+// NOUVEAU : BRUIT DE CLIC
+
+function playClick(){
+
+ const Audio=window.AudioContext||window.webkitAudioContext;
+
+ if(!Audio)return;
+
+ if(!audioContext){
+  audioContext=new Audio();
+ }
+
+ audioContext.resume();
+
+ const oscillator=audioContext.createOscillator();
+ const volume=audioContext.createGain();
+
+ oscillator.type="square";
+
+ oscillator.frequency.setValueAtTime(
+  700,audioContext.currentTime
+ );
+
+ oscillator.frequency.exponentialRampToValueAtTime(
+  250,audioContext.currentTime+0.08
+ );
+
+ volume.gain.setValueAtTime(
+  0.12,audioContext.currentTime
+ );
+
+ volume.gain.exponentialRampToValueAtTime(
+  0.001,audioContext.currentTime+0.09
+ );
+
+ oscillator.connect(volume);
+ volume.connect(audioContext.destination);
+
+ oscillator.start();
+ oscillator.stop(audioContext.currentTime+0.09);
+}
+
+// MUSIQUE
 
 function startMusic(){
 
@@ -338,7 +369,9 @@ function startMusic(){
   oscillator.type="sine";
   oscillator.frequency.value=notes[musicIndex%notes.length];
 
-  volume.gain.setValueAtTime(0.0001,audioContext.currentTime);
+  volume.gain.setValueAtTime(
+   0.0001,audioContext.currentTime
+  );
 
   volume.gain.linearRampToValueAtTime(
    0.025,audioContext.currentTime+0.5
@@ -383,9 +416,7 @@ function toggleMusic(){
  }
 }
 
-// =================================
-// SAUVEGARDE LOCALE
-// =================================
+// SAUVEGARDE
 
 function getRanking(){
 
@@ -417,9 +448,7 @@ function saveScore(){
  $("best").textContent=best;
 }
 
-// =================================
-// INSCRIPTION PSEUDO UNIQUE
-// =================================
+// INSCRIPTION
 
 function login(){
 
@@ -476,9 +505,7 @@ function login(){
  showMenu();
 }
 
-// =================================
 // ECRANS
-// =================================
 
 function showScreen(id){
 
@@ -532,9 +559,7 @@ function showRanking(){
  showScreen("ranking");
 }
 
-// =================================
 // PLATEAU
-// =================================
 
 function createBoard(){
 
@@ -556,9 +581,7 @@ function newPiece(){
  };
 }
 
-// =================================
 // DESSIN
-// =================================
 
 function drawCell(x,y,color){
 
@@ -642,9 +665,7 @@ function draw(){
 
 }
 
-// =================================
 // COLLISION
-// =================================
 
 function collision(p){
 
@@ -668,9 +689,7 @@ function collision(p){
  return false;
 }
 
-// =================================
 // FIXER LES BLOCS
-// =================================
 
 function merge(){
 
@@ -690,9 +709,7 @@ function merge(){
 
 }
 
-// =================================
 // LIGNES ET SCORE
-// =================================
 
 function clearLines(){
 
@@ -723,9 +740,7 @@ function clearLines(){
  $("level").textContent=level;
 }
 
-// =================================
 // GAME OVER
-// =================================
 
 function gameOver(){
 
@@ -738,9 +753,7 @@ function gameOver(){
  showScreen("gameover");
 }
 
-// =================================
 // PIECES
-// =================================
 
 function spawn(){
 
@@ -824,9 +837,7 @@ function hardDrop(){
  draw();
 }
 
-// =================================
 // RECOMMENCER
-// =================================
 
 function restart(){
 
@@ -852,13 +863,13 @@ function restart(){
 }
 
 function startGame(){
+
+ playClick();
  startMusic();
  restart();
 }
 
-// =================================
 // BOUCLE DU JEU
-// =================================
 
 function update(time=0){
 
@@ -884,9 +895,7 @@ function update(time=0){
  requestAnimationFrame(update);
 }
 
-// =================================
 // CLAVIER
-// =================================
 
 document.addEventListener("keydown",event=>{
 
@@ -910,9 +919,7 @@ document.addEventListener("keydown",event=>{
 
 });
 
-// =================================
 // RETROUVER LE JOUEUR
-// =================================
 
 const savedUsername=localStorage.getItem("kairoxUsername");
 
@@ -939,3 +946,4 @@ requestAnimationFrame(update);
 
 </body>
 </html>
+```
