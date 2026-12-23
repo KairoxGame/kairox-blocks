@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIROX BLOCKS</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #090018;
+  background-image:
+    linear-gradient(rgba(8,0,25,.15), rgba(8,0,25,.35)),
+    url("./background.webp.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 22px 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 48px;
+  letter-spacing: 6px;
+  color: white;
+  text-shadow: 0 0 15px #d000ff, 0 0 35px #a000ff;
+}
+
+.subtitle {
+  color: #f0caff;
+  letter-spacing: 4px;
+  font-size: 13px;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 20px auto;
+  padding: 10px;
+}
+
+canvas {
+  display: block;
+  background: rgba(8,0,20,.90);
+  border: 3px solid #d000ff;
+  border-radius: 12px;
+  box-shadow: 0 0 20px #c000ff, 0 0 45px #8500ff;
+  width: 300px;
+  max-width: 70vw;
+  height: auto;
+}
+
+.panel {
+  background: rgba(20,0,40,.90);
+  border: 2px solid #bd00ff;
+  border-radius: 15px;
+  padding: 18px;
+  width: 145px;
+  box-shadow: 0 0 25px #a000ff66;
+}
+
+.panel h3 {
+  color: #e4a0ff;
+  font-size: 13px;
+}
+
+.panel h2 {
+  margin: 8px 0 20px;
+  font-size: 28px;
+}
+
+button {
+  background: linear-gradient(135deg,#d000ff,#6725ff);
+  border: 1px solid #efb0ff;
+  border-radius: 9px;
+  color: white;
+  padding: 12px;
+  margin: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 12px #a000ff66;
+}
+
+button:hover {
+  filter: brightness(1.3);
+}
+
+.controls {
+  margin: 15px;
+}
+
+.controls button {
+  min-width: 60px;
+  font-size: 20px;
+}
+
+.info {
+  color: white;
+  font-size: 13px;
+  text-shadow: 0 0 5px #a000ff;
+}
+
+@media(max-width:450px) {
+  h1 { font-size: 30px; }
+  .container { gap: 8px; }
+  .panel { width: 105px; padding: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>KAIROX BLOCKS</h1>
+  <p class="subtitle">THE PURPLE BLOCK CHALLENGE</p>
+</header>
+
+<div class="container">
+
+  <canvas id="board" width="300" height="600"></canvas>
+
+  <div class="panel">
+    <h3>SCORE</h3>
+    <h2 id="score">0</h2>
+
+    <h3>LINES</h3>
+    <h2 id="lines">0</h2>
+
+    <h3>LEVEL</h3>
+    <h2 id="level">1</h2>
+
+    <button onclick="restart()">RESTART</button>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button onclick="move(-1)">⬅</button>
+  <button onclick="rotate()">↻</button>
+  <button onclick="move(1)">➡</button>
+  <button onclick="drop()">⬇</button>
+</div>
+
+<p class="info">
+  ← → MOVE | ↑ ROTATE | ↓ DROP | SPACE HARD DROP
+</p>
+
+<script>
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+
+const COLS = 10;
+const ROWS = 20;
+const SIZE = 30;
+
+const colors = [
+  null,
+  "#00eaff",
+  "#456bff",
+  "#ffae42",
+  "#ffe44d",
+  "#bd48ff",
+  "#45edaa",
+  "#ff4f9a"
+];
+
+const shapes = [
+  [],
+  [[1,1,1,1]],
+  [[1,0,0],[1,1,1]],
+  [[0,0,1],[1,1,1]],
+  [[1,1],[1,1]],
+  [[0,1,1],[1,1,0]],
+  [[0,1,0],[1,1,1]],
+  [[1,1,0],[0,1,1]]
+];
+
+let board;
+let piece;
+let score = 0;
+let lines = 0;
+let level = 1;
+let running = true;
+let lastTime = 0;
+let dropCounter = 0;
+
+function createBoard() {
+  return Array.from(
+    {length: ROWS},
+    () => Array(COLS).fill(0)
+  );
+}
+
+function newPiece() {
+  const id = Math.floor(Math.random() * 7) + 1;
+
+  return {
+    matrix: shapes[id].map(row => [...row]),
+    x: 3,
+    y: 0,
+    id
+  };
+}
+
+function drawCell(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 12;
+
+  ctx.fillRect(
+    x * SIZE,
+    y * SIZE,
+    SIZE - 1,
+    SIZE - 1
+  );
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#ffffff55";
+
+  ctx.strokeRect(
+    x * SIZE,
+    y * SIZE,
+    SIZE - 1,
+    SIZE - 1
+  );
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 300, 600);
+
+  ctx.strokeStyle = "#ffffff12";
+
+  for (let x = 0; x <= COLS; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * SIZE, 0);
+    ctx.lineTo(x * SIZE, 600);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y <= ROWS; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * SIZE);
+    ctx.lineTo(300, y * SIZE);
+    ctx.stroke();
+  }
+
+  board.forEach((row, y) => {
+    row.forEach((value, x) => {
+      if (value) drawCell(x, y, colors[value]);
+    });
+  });
+
+  if (piece) {
+    piece.matrix.forEach((row, y) => {
+      row.forEach((value, x) => {
+        if (value) {
+          drawCell(
+            piece.x + x,
+            piece.y + y,
+            colors[piece.id]
+          );
+        }
+      });
+    });
+  }
+}
+
+function collision(p) {
+  for (let y = 0; y < p.matrix.length; y++) {
+    for (let x = 0; x < p.matrix[y].length; x++) {
+      if (!p.matrix[y][x]) continue;
+
+      const nx = p.x + x;
+      const ny = p.y + y;
+
+      if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+      if (ny >= 0 && board[ny][nx]) return true;
+    }
+  }
+
+  return false;
+}
+
+function merge() {
+  piece.matrix.forEach((row, y) => {
+    row.forEach((value, x) => {
+      if (value && piece.y + y >= 0) {
+        board[piece.y + y][piece.x + x] = piece.id;
+      }
+    });
+  });
+}
+
+function clearLines() {
+  let cleared = 0;
+
+  for (let y = ROWS - 1; y >= 0; y--) {
+    if (board[y].every(value => value !== 0)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(0));
+      cleared++;
+      y++;
+    }
+  }
+
+  lines += cleared;
+  score += [0, 100, 300, 500, 800][cleared] * level;
+  level = Math.floor(lines / 10) + 1;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("lines").textContent = lines;
+  document.getElementById("level").textContent = level;
+}
+
+function spawn() {
+  piece = newPiece();
+
+  if (collision(piece)) {
+    running = false;
+    setTimeout(() => {
+      alert("GAME OVER ! SCORE : " + score);
+    }, 50);
+  }
+}
+
+function move(direction) {
+  if (!running) return;
+
+  piece.x += direction;
+
+  if (collision(piece)) {
+    piece.x -= direction;
+  }
+
+  draw();
+}
+
+function rotate() {
+  if (!running) return;
+
+  const old = piece.matrix;
+
+  piece.matrix = old[0].map((_, i) =>
+    old.map(row => row[i]).reverse()
+  );
+
+  if (collision(piece)) {
+    piece.matrix = old;
+  }
+
+  draw();
+}
+
+function drop() {
+  if (!running) return;
+
+  piece.y++;
+
+  if (collision(piece)) {
+    piece.y--;
+    merge();
+    clearLines();
+    spawn();
+  }
+
+  draw();
+}
+
+function hardDrop() {
+  if (!running) return;
+
+  while (true) {
+    piece.y++;
+
+    if (collision(piece)) {
+      piece.y--;
+      merge();
+      clearLines();
+      spawn();
+      break;
+    }
+  }
+
+  draw();
+}
+
+function restart() {
+  board = createBoard();
+  score = 0;
+  lines = 0;
+  level = 1;
+  running = true;
+  lastTime = 0;
+  dropCounter = 0;
+
+  document.getElementById("score").textContent = 0;
+  document.getElementById("lines").textContent = 0;
+  document.getElementById("level").textContent = 1;
+
+  spawn();
+  draw();
+}
+
+function update(time = 0) {
+  const delta = Math.min(time - lastTime, 100);
+  lastTime = time;
+
+  if (running) {
+    dropCounter += delta;
+
+    if (dropCounter > Math.max(100, 800 - (level - 1) * 65)) {
+      drop();
+      dropCounter = 0;
+    }
+  }
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", event => {
+  if ([
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowDown",
+    "ArrowUp",
+    "Space"
+  ].includes(event.code)) {
+    event.preventDefault();
+  }
+
+  if (event.code === "ArrowLeft") move(-1);
+  if (event.code === "ArrowRight") move(1);
+  if (event.code === "ArrowUp") rotate();
+  if (event.code === "ArrowDown") drop();
+  if (event.code === "Space") hardDrop();
+});
+
+restart();
+requestAnimationFrame(update);
+</script>
+
+</body>
+</html>
