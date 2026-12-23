@@ -7,118 +7,124 @@
 <title>KAIROX BLOCKS</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:#090018 url("./background.webp.png") center/cover fixed;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: #090018;
-  background-image:
-    linear-gradient(rgba(8,0,25,.15), rgba(8,0,25,.35)),
-    url("./background.webp.png");
-  background-position: center center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+header{padding:22px 10px}
+
+h1{
+ margin:0;
+ font-size:clamp(28px,7vw,48px);
+ letter-spacing:5px;
+ text-shadow:0 0 15px #d000ff,0 0 35px #a000ff;
 }
 
-header {
-  padding: 22px 10px;
+.subtitle{
+ color:#f0caff;
+ letter-spacing:4px;
+ font-size:13px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 48px;
-  letter-spacing: 6px;
-  color: white;
-  text-shadow: 0 0 15px #d000ff, 0 0 35px #a000ff;
+button{
+ background:linear-gradient(135deg,#d000ff,#6725ff);
+ border:1px solid #efb0ff;
+ border-radius:9px;
+ color:white;
+ padding:12px 18px;
+ margin:5px;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 0 12px #a000ff66;
 }
 
-.subtitle {
-  color: #f0caff;
-  letter-spacing: 4px;
-  font-size: 13px;
+button:hover{filter:brightness(1.3)}
+
+input{
+ padding:13px;
+ border-radius:9px;
+ border:2px solid #bd00ff;
+ background:#16002c;
+ color:white;
+ font-size:17px;
+ width:220px;
+ text-align:center;
 }
 
-.container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 20px;
-  margin: 20px auto;
-  padding: 10px;
+.screen{
+ width:min(92%,420px);
+ margin:25px auto;
+ padding:22px;
+ background:#140028ef;
+ border:2px solid #bd00ff;
+ border-radius:17px;
+ box-shadow:0 0 25px #a000ff66;
 }
 
-canvas {
-  display: block;
-  background: rgba(8,0,20,.90);
-  border: 3px solid #d000ff;
-  border-radius: 12px;
-  box-shadow: 0 0 20px #c000ff, 0 0 45px #8500ff;
-  width: 300px;
-  max-width: 70vw;
-  height: auto;
+.hidden{display:none!important}
+
+.container{
+ display:flex;
+ justify-content:center;
+ align-items:flex-start;
+ gap:12px;
+ margin:15px auto;
+ padding:5px;
 }
 
-.panel {
-  background: rgba(20,0,40,.90);
-  border: 2px solid #bd00ff;
-  border-radius: 15px;
-  padding: 18px;
-  width: 145px;
-  box-shadow: 0 0 25px #a000ff66;
+canvas{
+ width:min(300px,68vw);
+ height:auto;
+ display:block;
+ background:#080014;
+ border:3px solid #d000ff;
+ border-radius:12px;
+ box-shadow:0 0 20px #c000ff;
 }
 
-.panel h3 {
-  color: #e4a0ff;
-  font-size: 13px;
+.panel{
+ width:120px;
+ padding:10px;
+ background:#140028ef;
+ border:2px solid #bd00ff;
+ border-radius:12px;
 }
 
-.panel h2 {
-  margin: 8px 0 20px;
-  font-size: 28px;
+.panel h3{
+ font-size:12px;
+ color:#e4a0ff;
 }
 
-button {
-  background: linear-gradient(135deg,#d000ff,#6725ff);
-  border: 1px solid #efb0ff;
-  border-radius: 9px;
-  color: white;
-  padding: 12px;
-  margin: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 12px #a000ff66;
+.panel h2{
+ margin:5px 0 17px;
+ font-size:25px;
 }
 
-button:hover {
-  filter: brightness(1.3);
+.controls{margin:15px}
+.controls button{min-width:55px;font-size:20px}
+.info{font-size:12px;color:#f0caff}
+
+#leaderboard{text-align:left;padding-left:25px}
+#leaderboard li{
+ padding:8px;
+ border-bottom:1px solid #ffffff22;
 }
 
-.controls {
-  margin: 15px;
+#gameover h2{
+ color:#ff70dc;
+ text-shadow:0 0 15px #d000ff;
 }
 
-.controls button {
-  min-width: 60px;
-  font-size: 20px;
-}
-
-.info {
-  color: white;
-  font-size: 13px;
-  text-shadow: 0 0 5px #a000ff;
-}
-
-@media(max-width:450px) {
-  h1 { font-size: 30px; }
-  .container { gap: 8px; }
-  .panel { width: 105px; padding: 8px; }
+@media(max-width:400px){
+ .panel{width:95px;padding:6px}
+ .container{gap:6px}
 }
 </style>
 </head>
@@ -126,332 +132,567 @@ button:hover {
 <body>
 
 <header>
-  <h1>KAIROX BLOCKS</h1>
-  <p class="subtitle">THE PURPLE BLOCK CHALLENGE</p>
+ <h1>KAIROX BLOCKS</h1>
+ <p class="subtitle">THE PURPLE BLOCK CHALLENGE</p>
 </header>
 
-<div class="container">
+<!-- CONNEXION -->
+<section id="login" class="screen hidden">
+ <h2>👤 BIENVENUE</h2>
+ <p>Choisis ton pseudo !</p>
+ <input id="username" maxlength="16" placeholder="Ton pseudo">
+ <br><br>
+ <button onclick="login()">ENTRER DANS LE JEU</button>
+ <p class="info">Attention : ton pseudo ne pourra plus être changé sur cet appareil.</p>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="screen hidden">
+ <h2>BIENVENUE</h2>
+ <h2 id="playerName"></h2>
+ <button onclick="startGame()">🎮 JOUER</button>
+ <br>
+ <button onclick="showRanking()">🏆 TOP 10</button>
+ <p class="info">Ton pseudo est définitif.</p>
+</section>
+
+<!-- CLASSEMENT -->
+<section id="ranking" class="screen hidden">
+ <h2>🏆 TOP 10 JOUEURS</h2>
+ <ol id="leaderboard"></ol>
+ <button onclick="showMenu()">RETOUR</button>
+</section>
+
+<!-- JEU -->
+<section id="game" class="hidden">
+ <div class="container">
 
   <canvas id="board" width="300" height="600"></canvas>
 
   <div class="panel">
-    <h3>SCORE</h3>
-    <h2 id="score">0</h2>
+   <h3>SCORE</h3>
+   <h2 id="score">0</h2>
 
-    <h3>LINES</h3>
-    <h2 id="lines">0</h2>
+   <h3>RECORD</h3>
+   <h2 id="best">0</h2>
 
-    <h3>LEVEL</h3>
-    <h2 id="level">1</h2>
+   <h3>LIGNES</h3>
+   <h2 id="lines">0</h2>
 
-    <button onclick="restart()">RESTART</button>
+   <h3>NIVEAU</h3>
+   <h2 id="level">1</h2>
+
+   <button onclick="restart()">RESTART</button>
+   <button onclick="showMenu()">MENU</button>
   </div>
 
-</div>
+ </div>
 
-<div class="controls">
+ <div class="controls">
   <button onclick="move(-1)">⬅</button>
   <button onclick="rotate()">↻</button>
   <button onclick="move(1)">➡</button>
   <button onclick="drop()">⬇</button>
-</div>
+ </div>
 
-<p class="info">
-  ← → MOVE | ↑ ROTATE | ↓ DROP | SPACE HARD DROP
-</p>
+ <p class="info">
+ ← → BOUGER | ↑ TOURNER | ↓ DESCENDRE | ESPACE = DROP
+ </p>
+</section>
+
+<!-- GAME OVER -->
+<section id="gameover" class="screen hidden">
+ <h2>💀 GAME OVER</h2>
+ <p>TON SCORE :</p>
+ <h1 id="finalScore">0</h1>
+
+ <button onclick="restart()">🔁 REJOUER</button>
+ <br>
+ <button onclick="showRanking()">🏆 CLASSEMENT</button>
+ <br>
+ <button onclick="showMenu()">MENU PRINCIPAL</button>
+</section>
 
 <script>
-const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
 
-const COLS = 10;
-const ROWS = 20;
-const SIZE = 30;
+const $ = id => document.getElementById(id);
 
-const colors = [
-  null,
-  "#00eaff",
-  "#456bff",
-  "#ffae42",
-  "#ffe44d",
-  "#bd48ff",
-  "#45edaa",
-  "#ff4f9a"
+let username = "";
+let best = 0;
+
+let board,piece;
+let score=0,lines=0,level=1;
+let running=false;
+let lastTime=0;
+let dropCounter=0;
+
+const canvas=$("board");
+const ctx=canvas.getContext("2d");
+
+const COLS=10;
+const ROWS=20;
+const SIZE=30;
+
+const colors=[
+ null,
+ "#00eaff",
+ "#456bff",
+ "#ffae42",
+ "#ffe44d",
+ "#bd48ff",
+ "#45edaa",
+ "#ff4f9a"
 ];
 
-const shapes = [
-  [],
-  [[1,1,1,1]],
-  [[1,0,0],[1,1,1]],
-  [[0,0,1],[1,1,1]],
-  [[1,1],[1,1]],
-  [[0,1,1],[1,1,0]],
-  [[0,1,0],[1,1,1]],
-  [[1,1,0],[0,1,1]]
+const shapes=[
+ [],
+ [[1,1,1,1]],
+ [[1,0,0],[1,1,1]],
+ [[0,0,1],[1,1,1]],
+ [[1,1],[1,1]],
+ [[0,1,1],[1,1,0]],
+ [[0,1,0],[1,1,1]],
+ [[1,1,0],[0,1,1]]
 ];
 
-let board;
-let piece;
-let score = 0;
-let lines = 0;
-let level = 1;
-let running = true;
-let lastTime = 0;
-let dropCounter = 0;
-
-function createBoard() {
-  return Array.from(
-    {length: ROWS},
-    () => Array(COLS).fill(0)
-  );
+// SAUVEGARDE DU CLASSEMENT
+function getRanking(){
+ try{
+  return JSON.parse(localStorage.getItem("kairoxRanking"))||{};
+ }catch(e){
+  return {};
+ }
 }
 
-function newPiece() {
-  const id = Math.floor(Math.random() * 7) + 1;
+// ENREGISTRER LE MEILLEUR SCORE
+function saveScore(){
+ const ranking=getRanking();
 
-  return {
-    matrix: shapes[id].map(row => [...row]),
-    x: 3,
-    y: 0,
-    id
-  };
+ ranking[username]=Math.max(
+  ranking[username]||0,
+  score
+ );
+
+ localStorage.setItem(
+  "kairoxRanking",
+  JSON.stringify(ranking)
+ );
+
+ best=ranking[username];
+ $("best").textContent=best;
 }
 
-function drawCell(x, y, color) {
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 12;
+// CONNEXION AVEC PSEUDO UNIQUE
+function login(){
 
-  ctx.fillRect(
-    x * SIZE,
-    y * SIZE,
-    SIZE - 1,
-    SIZE - 1
-  );
+ if(localStorage.getItem("kairoxUsername")){
+  alert("Un pseudo est déjà enregistré !");
+  return;
+ }
 
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = "#ffffff55";
+ const value=$("username").value.trim();
 
-  ctx.strokeRect(
-    x * SIZE,
-    y * SIZE,
-    SIZE - 1,
-    SIZE - 1
-  );
+ if(!value){
+  alert("Entre un pseudo !");
+  return;
+ }
+
+ username=value;
+
+ localStorage.setItem(
+  "kairoxUsername",
+  username
+ );
+
+ best=getRanking()[username]||0;
+
+ $("playerName").textContent=username;
+
+ showMenu();
 }
 
-function draw() {
-  ctx.clearRect(0, 0, 300, 600);
+// AFFICHER LES ECRANS
+function showScreen(id){
 
-  ctx.strokeStyle = "#ffffff12";
+ ["login","menu","ranking","game","gameover"]
+ .forEach(x=>$(x).classList.add("hidden"));
 
-  for (let x = 0; x <= COLS; x++) {
-    ctx.beginPath();
-    ctx.moveTo(x * SIZE, 0);
-    ctx.lineTo(x * SIZE, 600);
-    ctx.stroke();
-  }
+ $(id).classList.remove("hidden");
+}
 
-  for (let y = 0; y <= ROWS; y++) {
-    ctx.beginPath();
-    ctx.moveTo(0, y * SIZE);
-    ctx.lineTo(300, y * SIZE);
-    ctx.stroke();
-  }
+function showMenu(){
+ running=false;
+ showScreen("menu");
+}
 
-  board.forEach((row, y) => {
-    row.forEach((value, x) => {
-      if (value) drawCell(x, y, colors[value]);
-    });
+function showRanking(){
+
+ const ranking=getRanking();
+
+ const entries=Object.entries(ranking)
+ .sort((a,b)=>b[1]-a[1])
+ .slice(0,10);
+
+ $("leaderboard").innerHTML="";
+
+ if(entries.length===0){
+  const li=document.createElement("li");
+  li.textContent="Aucun score pour le moment.";
+  $("leaderboard").appendChild(li);
+ }else{
+  entries.forEach(([name,points],index)=>{
+
+   const li=document.createElement("li");
+
+   li.textContent=
+    (index+1)+". "+name+" — "+points+" points";
+
+   $("leaderboard").appendChild(li);
+
   });
+ }
 
-  if (piece) {
-    piece.matrix.forEach((row, y) => {
-      row.forEach((value, x) => {
-        if (value) {
-          drawCell(
-            piece.x + x,
-            piece.y + y,
-            colors[piece.id]
-          );
-        }
-      });
-    });
-  }
+ showScreen("ranking");
 }
 
-function collision(p) {
-  for (let y = 0; y < p.matrix.length; y++) {
-    for (let x = 0; x < p.matrix[y].length; x++) {
-      if (!p.matrix[y][x]) continue;
-
-      const nx = p.x + x;
-      const ny = p.y + y;
-
-      if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
-      if (ny >= 0 && board[ny][nx]) return true;
-    }
-  }
-
-  return false;
+// CREER LE PLATEAU
+function createBoard(){
+ return Array.from(
+  {length:ROWS},
+  ()=>Array(COLS).fill(0)
+ );
 }
 
-function merge() {
-  piece.matrix.forEach((row, y) => {
-    row.forEach((value, x) => {
-      if (value && piece.y + y >= 0) {
-        board[piece.y + y][piece.x + x] = piece.id;
-      }
-    });
+// NOUVELLE PIECE
+function newPiece(){
+
+ const id=Math.floor(Math.random()*7)+1;
+
+ return {
+  matrix:shapes[id].map(row=>[...row]),
+  x:3,
+  y:0,
+  id
+ };
+}
+
+// DESSINER LES BLOCS
+function drawCell(x,y,color){
+
+ ctx.fillStyle=color;
+ ctx.shadowColor=color;
+ ctx.shadowBlur=12;
+
+ ctx.fillRect(
+  x*SIZE,
+  y*SIZE,
+  SIZE-1,
+  SIZE-1
+ );
+
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#ffffff55";
+
+ ctx.strokeRect(
+  x*SIZE,
+  y*SIZE,
+  SIZE-1,
+  SIZE-1
+ );
+}
+
+// DESSINER LE JEU
+function draw(){
+
+ ctx.clearRect(0,0,300,600);
+
+ ctx.strokeStyle="#ffffff12";
+
+ for(let x=0;x<=COLS;x++){
+  ctx.beginPath();
+  ctx.moveTo(x*SIZE,0);
+  ctx.lineTo(x*SIZE,600);
+  ctx.stroke();
+ }
+
+ for(let y=0;y<=ROWS;y++){
+  ctx.beginPath();
+  ctx.moveTo(0,y*SIZE);
+  ctx.lineTo(300,y*SIZE);
+  ctx.stroke();
+ }
+
+ board.forEach((row,y)=>{
+  row.forEach((v,x)=>{
+   if(v)drawCell(x,y,colors[v]);
   });
-}
+ });
 
-function clearLines() {
-  let cleared = 0;
-
-  for (let y = ROWS - 1; y >= 0; y--) {
-    if (board[y].every(value => value !== 0)) {
-      board.splice(y, 1);
-      board.unshift(Array(COLS).fill(0));
-      cleared++;
-      y++;
+ if(piece){
+  piece.matrix.forEach((row,y)=>{
+   row.forEach((v,x)=>{
+    if(v){
+     drawCell(
+      piece.x+x,
+      piece.y+y,
+      colors[piece.id]
+     );
     }
-  }
-
-  lines += cleared;
-  score += [0, 100, 300, 500, 800][cleared] * level;
-  level = Math.floor(lines / 10) + 1;
-
-  document.getElementById("score").textContent = score;
-  document.getElementById("lines").textContent = lines;
-  document.getElementById("level").textContent = level;
+   });
+  });
+ }
 }
 
-function spawn() {
-  piece = newPiece();
+// COLLISION
+function collision(p){
 
-  if (collision(piece)) {
-    running = false;
-    setTimeout(() => {
-      alert("GAME OVER ! SCORE : " + score);
-    }, 50);
+ for(let y=0;y<p.matrix.length;y++){
+  for(let x=0;x<p.matrix[y].length;x++){
+
+   if(!p.matrix[y][x])continue;
+
+   const nx=p.x+x;
+   const ny=p.y+y;
+
+   if(nx<0||nx>=COLS||ny>=ROWS)return true;
+
+   if(ny>=0&&board[ny][nx])return true;
   }
+ }
+
+ return false;
 }
 
-function move(direction) {
-  if (!running) return;
+// FIXER LES BLOCS
+function merge(){
 
-  piece.x += direction;
-
-  if (collision(piece)) {
-    piece.x -= direction;
-  }
-
-  draw();
+ piece.matrix.forEach((row,y)=>{
+  row.forEach((v,x)=>{
+   if(v&&piece.y+y>=0){
+    board[piece.y+y][piece.x+x]=piece.id;
+   }
+  });
+ });
 }
 
-function rotate() {
-  if (!running) return;
+// SUPPRIMER LES LIGNES
+function clearLines(){
 
-  const old = piece.matrix;
+ let cleared=0;
 
-  piece.matrix = old[0].map((_, i) =>
-    old.map(row => row[i]).reverse()
-  );
+ for(let y=ROWS-1;y>=0;y--){
 
-  if (collision(piece)) {
-    piece.matrix = old;
+  if(board[y].every(v=>v!==0)){
+
+   board.splice(y,1);
+   board.unshift(Array(COLS).fill(0));
+
+   cleared++;
+   y++;
   }
+ }
 
-  draw();
+ lines+=cleared;
+
+ score+=[0,100,300,500,800][cleared]*level;
+
+ level=Math.floor(lines/10)+1;
+
+ $("score").textContent=score;
+ $("lines").textContent=lines;
+ $("level").textContent=level;
 }
 
-function drop() {
-  if (!running) return;
+// FIN DE PARTIE
+function gameOver(){
+
+ running=false;
+
+ saveScore();
+
+ $("finalScore").textContent=score;
+
+ showScreen("gameover");
+}
+
+// NOUVELLE PIECE
+function spawn(){
+
+ piece=newPiece();
+
+ if(collision(piece)){
+  gameOver();
+ }
+}
+
+// DEPLACEMENT
+function move(dir){
+
+ if(!running)return;
+
+ piece.x+=dir;
+
+ if(collision(piece)){
+  piece.x-=dir;
+ }
+
+ draw();
+}
+
+// ROTATION
+function rotate(){
+
+ if(!running)return;
+
+ const old=piece.matrix;
+
+ piece.matrix=old[0].map((_,i)=>
+  old.map(row=>row[i]).reverse()
+ );
+
+ if(collision(piece)){
+  piece.matrix=old;
+ }
+
+ draw();
+}
+
+// DESCENDRE
+function drop(){
+
+ if(!running)return;
+
+ piece.y++;
+
+ if(collision(piece)){
+
+  piece.y--;
+
+  merge();
+  clearLines();
+  spawn();
+ }
+
+ draw();
+}
+
+// DROP RAPIDE
+function hardDrop(){
+
+ if(!running)return;
+
+ while(true){
 
   piece.y++;
 
-  if (collision(piece)) {
-    piece.y--;
-    merge();
-    clearLines();
-    spawn();
-  }
+  if(collision(piece)){
 
-  draw();
+   piece.y--;
+
+   merge();
+   clearLines();
+   spawn();
+
+   break;
+  }
+ }
+
+ draw();
 }
 
-function hardDrop() {
-  if (!running) return;
+// RECOMMENCER
+function restart(){
 
-  while (true) {
-    piece.y++;
+ score=0;
+ lines=0;
+ level=1;
 
-    if (collision(piece)) {
-      piece.y--;
-      merge();
-      clearLines();
-      spawn();
-      break;
-    }
-  }
+ running=true;
+ lastTime=0;
+ dropCounter=0;
 
-  draw();
+ board=createBoard();
+
+ $("score").textContent=0;
+ $("lines").textContent=0;
+ $("level").textContent=1;
+ $("best").textContent=best;
+
+ showScreen("game");
+
+ spawn();
+ draw();
 }
 
-function restart() {
-  board = createBoard();
-  score = 0;
-  lines = 0;
-  level = 1;
-  running = true;
-  lastTime = 0;
-  dropCounter = 0;
-
-  document.getElementById("score").textContent = 0;
-  document.getElementById("lines").textContent = 0;
-  document.getElementById("level").textContent = 1;
-
-  spawn();
-  draw();
+function startGame(){
+ restart();
 }
 
-function update(time = 0) {
-  const delta = Math.min(time - lastTime, 100);
-  lastTime = time;
+// BOUCLE DU JEU
+function update(time=0){
 
-  if (running) {
-    dropCounter += delta;
+ const delta=Math.min(time-lastTime,100);
 
-    if (dropCounter > Math.max(100, 800 - (level - 1) * 65)) {
-      drop();
-      dropCounter = 0;
-    }
+ lastTime=time;
+
+ if(running){
+
+  dropCounter+=delta;
+
+  if(dropCounter>
+   Math.max(100,800-(level-1)*65)
+  ){
+   drop();
+   dropCounter=0;
   }
+ }
 
-  requestAnimationFrame(update);
+ requestAnimationFrame(update);
 }
 
-document.addEventListener("keydown", event => {
-  if ([
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowDown",
-    "ArrowUp",
-    "Space"
-  ].includes(event.code)) {
-    event.preventDefault();
-  }
+// COMMANDES CLAVIER
+document.addEventListener("keydown",event=>{
 
-  if (event.code === "ArrowLeft") move(-1);
-  if (event.code === "ArrowRight") move(1);
-  if (event.code === "ArrowUp") rotate();
-  if (event.code === "ArrowDown") drop();
-  if (event.code === "Space") hardDrop();
+ if([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowDown",
+  "ArrowUp",
+  "Space"
+ ].includes(event.code)){
+  event.preventDefault();
+ }
+
+ if(event.code==="ArrowLeft")move(-1);
+ if(event.code==="ArrowRight")move(1);
+ if(event.code==="ArrowUp")rotate();
+ if(event.code==="ArrowDown")drop();
+ if(event.code==="Space")hardDrop();
+
 });
 
-restart();
+// RETROUVER LE PSEUDO AU RETOUR
+const savedUsername=localStorage.getItem("kairoxUsername");
+
+if(savedUsername){
+
+ username=savedUsername;
+
+ best=getRanking()[username]||0;
+
+ $("playerName").textContent=username;
+ $("best").textContent=best;
+
+ showMenu();
+
+}else{
+
+ showScreen("login");
+
+}
+
 requestAnimationFrame(update);
+
 </script>
 
 </body>
